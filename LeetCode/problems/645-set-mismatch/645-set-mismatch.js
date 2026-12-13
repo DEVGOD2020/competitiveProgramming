@@ -3,18 +3,19 @@
  * @return {number[]}
  */
 var findErrorNums = function(nums) {
-    let need = new Set(_.range(1,nums.length+1));
-    let seen = new Set();
+    let TARGET_XOR = 0;
+    let ACTUAL_XOR = 0;
 
-    let ans = [0,0];
-    for(let num of nums){
-        if(!seen.has(num)){
-            seen.add(num);
-            need.delete(num);
-            continue;
-        }
-        ans[0] = num;
-    }
-    ans[1] = [...need][0];
-    return ans;
+    for(let I = 1; I<nums.length+1; I++) TARGET_XOR ^= I;
+    for(let I of nums) ACTUAL_XOR ^= I;
+
+    let TARGET_BIT = (TARGET_XOR^ACTUAL_XOR) & -(TARGET_XOR^ACTUAL_XOR);
+
+    let A = 0;
+    let B = 0;
+    for(let I = 1; I<nums.length+1; I++) if(I&TARGET_BIT){A^=I;}else{B^=I}
+    for(let I of nums) if(I&TARGET_BIT){A^=I;}else{B^=I}
+    
+    if( nums.includes(A) ) return [A,B];
+    return [B,A];
 };
